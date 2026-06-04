@@ -1,0 +1,44 @@
+# dotfiles
+
+Personal terminal config: **tmux** + **Alacritty**, with an fzf-based tmux
+session chooser that runs whenever an Alacritty window opens.
+
+## What's inside
+
+```
+dotfiles/
+├── install.sh                 # symlinks everything into place (idempotent)
+├── tmux/
+│   ├── tmux.conf              # → ~/.tmux.conf  (Ctrl-a prefix, vim panes, Nord status bar)
+│   └── session-chooser.sh     # → ~/.local/bin/tmux-session-chooser
+└── alacritty/
+    └── alacritty.toml         # → ~/.config/alacritty/alacritty.toml
+```
+
+## Setup on a new machine
+
+```sh
+git clone <your-repo-url> ~/dotfiles
+cd ~/dotfiles
+./install.sh
+```
+
+`install.sh` creates symlinks (backing up any existing files to `*.bak`), so
+editing a file here updates the live config and vice-versa. Re-run it anytime —
+it's idempotent.
+
+### Dependencies
+
+- `tmux` (≥ 3.0)
+- `fzf` — powers the session picker
+- `alacritty`
+- `~/.local/bin` on your `PATH` (Alacritty resolves the chooser command from PATH).
+  For fish: `fish_add_path $HOME/.local/bin`
+
+## Behavior
+
+- **New Alacritty window** → fzf menu of existing tmux sessions + `＋ new session`.
+  - Enter on a session → attach. Pick *new* → prompts for a name (blank = auto).
+  - Esc → plain shell. No tmux server yet → starts a fresh session directly.
+- **Inside tmux:** `prefix + c` makes a new *session*; `prefix + C` makes a new window.
+  (prefix is `Ctrl-a`.)
