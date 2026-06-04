@@ -23,9 +23,15 @@ cd ~/dotfiles
 ./install.sh
 ```
 
-`install.sh` creates symlinks (backing up any existing files to `*.bak`), so
-editing a file here updates the live config and vice-versa. Re-run it anytime —
-it's idempotent.
+`install.sh` will:
+
+1. **Auto-install missing dependencies** (`tmux`, `fzf`, `alacritty`) via
+   `pacman` on Arch/CachyOS — uses `sudo`, so it may prompt for your password.
+   On a non-pacman distro it just warns; install them manually.
+2. **Create symlinks** (backing up any existing files to `*.bak`), so editing a
+   file here updates the live config and vice-versa.
+
+Re-run it anytime — it's idempotent.
 
 ### Dependencies
 
@@ -34,6 +40,9 @@ it's idempotent.
 - `alacritty`
 - `~/.local/bin` on your `PATH` (Alacritty resolves the chooser command from PATH).
   For fish: `fish_add_path $HOME/.local/bin`
+
+On Arch/CachyOS these are auto-installed by `install.sh`. Elsewhere, install
+them with your package manager first.
 
 ## Behavior
 
