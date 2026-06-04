@@ -30,10 +30,20 @@ link() {
   info "link  $dst -> $src"
 }
 
-# --- Dependency check (warn only) ---------------------------------------
+# --- Dependencies (auto-install via pacman) ------------------------------
+missing=()
 for dep in tmux fzf alacritty; do
-  command -v "$dep" >/dev/null 2>&1 || warn "'$dep' not found on PATH — install it for full functionality."
+  command -v "$dep" >/dev/null 2>&1 || missing+=("$dep")
 done
+
+if [ "${#missing[@]}" -gt 0 ]; then
+  if command -v pacman >/dev/null 2>&1; then
+    info "Installing missing deps via pacman: ${missing[*]}"
+    sudo pacman -S --needed --noconfirm "${missing[@]}"
+  else
+    warn "Missing: ${missing[*]} — and pacman not found. Install them manually for full functionality."
+  fi
+fi
 
 # --- Symlinks ------------------------------------------------------------
 link "$REPO/tmux/tmux.conf"           "$HOME/.tmux.conf"
