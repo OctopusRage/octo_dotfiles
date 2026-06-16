@@ -1,0 +1,36 @@
+# Eden (Nintendo Switch) custom app for Wolf.
+# Append this block to Wolf's /etc/wolf/cfg/config.toml inside a [[profiles]]
+# section (next to the other [[profiles.apps]] entries), then restart Wolf.
+#
+# IMPORTANT - editing Wolf config safely (a plain `docker restart` reverts it,
+# because Wolf rewrites config.toml on shutdown):
+#   docker stop wolf
+#   sudoedit /etc/wolf/cfg/config.toml      # paste this block
+#   docker start wolf
+#
+# Adjust the two host paths in `mounts` if your username/home differs from
+# /home/adyla (the container side /home/retro stays the same).
+
+    [[profiles.apps]]
+    icon_png_path = 'https://games-on-whales.github.io/wildlife/apps/pegasus/assets/icon.png'
+    start_virtual_compositor = true
+    title = 'Eden (Switch)'
+    app_state_folder = 'WolfEden'
+
+        [profiles.apps.runner]
+        base_create_json = '''{
+  "HostConfig": {
+    "IpcMode": "host",
+    "CapAdd": ["NET_RAW", "MKNOD", "NET_ADMIN", "SYS_ADMIN", "SYS_NICE"],
+    "Privileged": false,
+    "DeviceCgroupRules": ["c 13:* rmw", "c 244:* rmw"]
+  }
+}
+'''
+        devices = []
+        env = [ 'RUN_GAMESCOPE=1', 'GAMESCOPE_WIDTH=1920', 'GAMESCOPE_HEIGHT=1080', 'GAMESCOPE_REFRESH=60', 'GOW_REQUIRED_DEVICES=/dev/input/event* /dev/dri/* /dev/nvidia*' ]
+        image = 'ghcr.io/games-on-whales/base-app:edge'
+        mounts = [ '/home/adyla/Games:/home/retro/Games:rw', '/home/adyla/.config/wolf/eden-startup.sh:/opt/gow/startup-app.sh:ro' ]
+        name = 'WolfEden'
+        ports = []
+        type = 'docker'

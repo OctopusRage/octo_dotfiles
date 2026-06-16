@@ -51,6 +51,11 @@ link "$REPO/alacritty/alacritty.toml" "$HOME/.config/alacritty/alacritty.toml"
 link "$REPO/tmux/session-chooser.sh"  "$BIN_DIR/tmux-session-chooser"
 chmod +x "$REPO/tmux/session-chooser.sh"
 
+# Wolf game-streaming: Eden launcher. (Wolf itself is opt-in — see wolf/README.md
+# and run wolf/wolf-up.sh; not auto-installed here.)
+link "$REPO/wolf/eden-startup.sh"     "$HOME/.config/wolf/eden-startup.sh"
+chmod +x "$REPO/wolf/eden-startup.sh" "$REPO/wolf/wolf-up.sh"
+
 # --- PATH sanity check ---------------------------------------------------
 case ":$PATH:" in
   *":$BIN_DIR:"*) ;;

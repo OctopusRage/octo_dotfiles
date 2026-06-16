@@ -11,9 +11,17 @@ dotfiles/
 ├── tmux/
 │   ├── tmux.conf              # → ~/.tmux.conf  (Ctrl-a prefix, vim panes, Nord status bar)
 │   └── session-chooser.sh     # → ~/.local/bin/tmux-session-chooser
-└── alacritty/
-    └── alacritty.toml         # → ~/.config/alacritty/alacritty.toml
+├── alacritty/
+│   └── alacritty.toml         # → ~/.config/alacritty/alacritty.toml
+└── wolf/                      # game streaming host + Eden/Switch app (see wolf/README.md)
+    ├── wolf-up.sh             # start the Wolf container
+    ├── eden-app.toml          # "Eden (Switch)" app for Wolf's config.toml
+    └── eden-startup.sh        # → ~/.config/wolf/eden-startup.sh
 ```
+
+> **wolf/** is an opt-in module (Docker-based game streaming with Moonlight). `install.sh`
+> only symlinks the Eden launcher; run `wolf/wolf-up.sh` and follow `wolf/README.md` to set up
+> the host itself.
 
 ## Setup on a new machine
 
