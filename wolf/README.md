@@ -92,8 +92,25 @@ autoconfigs, and Pegasus needs per-system metadata with a container-correct laun
    ```
    This downloads the **mGBA** + **PCSX-ReARMed** cores, installs the gamepad autoconfig,
    and writes `metadata.pegasus.txt` for `gba`/`psx`. Relaunch the app to pick it up.
-3. ROMs live in `~/retrodeck/roms/<platform>/` (e.g. `gba/*.gba`, `psx/*.chd|*.cue`).
-   PS1 multi-disc: prefer one `.m3u` per game; PCSX-ReARMed boots most games BIOS-free.
+3. ROMs live in `~/retrodeck/roms/<platform>/` (e.g. `gba/*.gba`, `psx/*.chd|*.m3u`).
+   PCSX-ReARMed boots most PS1 games BIOS-free.
+
+### PS1 multi-disc (m3u)
+
+The psx metadata scans `chd, pbp, m3u` (NOT `cue`) — Pegasus recurses subfolders, so
+loose disc cues would clutter the list. Give every game one `.m3u` entry point:
+
+- **Multi-disc** (e.g. Final Fantasy IX): tuck the discs' `.cue`+`.bin` in a subfolder and
+  list them in an m3u in the system root — RetroArch loads it as one game; swap discs via
+  **Quick Menu → Disc Control**:
+  ```
+  # psx/Final Fantasy IX (USA).m3u
+  Final Fantasy IX/Final Fantasy IX (USA) (Disc 1) (v1.1).cue
+  Final Fantasy IX/Final Fantasy IX (USA) (Disc 2) (v1.1).cue
+  Final Fantasy IX/Final Fantasy IX (USA) (Disc 3) (v1.1).cue
+  Final Fantasy IX/Final Fantasy IX (USA) (Disc 4) (v1.1).cue
+  ```
+- **Single-disc**: a one-line m3u pointing at the `.cue` (or just convert to `.chd`).
 
 ## Gamepad support (the part that bites everyone)
 

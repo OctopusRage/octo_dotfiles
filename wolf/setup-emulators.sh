@@ -37,18 +37,23 @@ docker exec -i "$CID" sh -c 'cat > "$HOME/.config/retroarch/autoconfig/udev/Wolf
   < "$REPO/Wolf-X-Box-One-virtual-pad.cfg"
 
 # 3. Pegasus metadata (collection + container-correct launch command) per system.
-info "writing Pegasus metadata into $ROMS/{gba,psx}"
+#    Only written if absent — won't clobber metadata you've tuned (e.g. m3u setups).
+info "writing Pegasus metadata into $ROMS/{gba,psx} (skips existing)"
 mkdir -p "$ROMS/gba" "$ROMS/psx"
-cat > "$ROMS/gba/metadata.pegasus.txt" <<META
+[ -f "$ROMS/gba/metadata.pegasus.txt" ] || cat > "$ROMS/gba/metadata.pegasus.txt" <<META
 collection: Game Boy Advance
 shortname: gba
 extensions: gba
 launch: /usr/games/retroarch -L /home/retro/.config/retroarch/cores/mgba_libretro.so "{file.path}"
 META
-cat > "$ROMS/psx/metadata.pegasus.txt" <<META
+# PS1: scan .chd + .m3u only (NOT .cue) — Pegasus recurses subfolders, so loose disc
+# cues would clutter the list. Give each game one .m3u entry point:
+#   - multi-disc (e.g. FF IX): m3u lists each disc's .cue (discs tucked in a subfolder)
+#   - single-disc: a one-line m3u pointing at the .cue  (or just use .chd)
+[ -f "$ROMS/psx/metadata.pegasus.txt" ] || cat > "$ROMS/psx/metadata.pegasus.txt" <<META
 collection: PlayStation
 shortname: psx
-extensions: chd, cue, pbp, m3u
+extensions: chd, pbp, m3u
 launch: /usr/games/retroarch -L /home/retro/.config/retroarch/cores/pcsx_rearmed_libretro.so "{file.path}"
 META
 
