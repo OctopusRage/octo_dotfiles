@@ -12,10 +12,13 @@ the fiddly bit, captured here so it's reproducible.
 
 ```
 wolf/
-├── wolf-up.sh        # start the Wolf host container (docker)
-├── eden-app.toml     # the "Eden (Switch)" app definition for Wolf's config.toml
-└── eden-startup.sh   # → ~/.config/wolf/eden-startup.sh (symlinked by ../install.sh)
-                      #   launches Eden inside the Wolf app; contains the wayland-0 fix
+├── wolf-up.sh                        # start the Wolf host container (+ installs the udev rule)
+├── setup-emulators.sh                # install cores + gamepad autoconfig + Pegasus metadata
+├── eden-app.toml                     # "Eden (Switch)" app definition for Wolf's config.toml
+├── eden-startup.sh                   # → ~/.config/wolf/eden-startup.sh (symlinked by ../install.sh)
+│                                     #   launches Eden inside the Wolf app; has the wayland-0 fix
+├── 85-wolf-virtual-inputs.rules      # → /etc/udev/rules.d/  (REQUIRED for gamepads in-game)
+└── Wolf-X-Box-One-virtual-pad.cfg    # RetroArch autoconfig for Wolf's virtual controller
 ```
 
 ## Setup on a new machine (Arch/CachyOS, AMD GPU)
@@ -66,8 +69,46 @@ falls back to `wayland-0` (which doesn't exist) → `Failed to create wl_display
 wayland libs (use system ones), and **symlink `wayland-0` → the real socket**. That
 last step is the magic.
 
+## Retro emulation (GBA, PS1, …) via Pegasus + RetroArch
+
+GOW's Pegasus/RetroArch images ship **without** libretro cores and **without** controller
+autoconfigs, and Pegasus needs per-system metadata with a container-correct launch command.
+`setup-emulators.sh` handles all of it.
+
+1. Mount your ROM library into the Pegasus and/or RetroArch apps' `mounts` in
+   `/etc/wolf/cfg/config.toml`, and give them an `app_state_folder` so cores persist:
+   ```toml
+   # Pegasus app
+   app_state_folder = 'WolfPegasus'
+   mounts = [ '/home/adyla/retrodeck/roms:/ROMs:rw' ]
+   # RetroArch app
+   app_state_folder = 'WolfRetroarch'
+   mounts = [ '/home/adyla/retrodeck/roms:/roms:rw' ]
+   ```
+   (Edit config the safe way: `docker stop wolf` → `sudoedit` → `docker start wolf`.)
+2. Launch **Pegasus** (or RetroArch) from Moonlight and leave it open, then run:
+   ```sh
+   ./setup-emulators.sh           # ROMS_DIR=~/retrodeck/roms by default
+   ```
+   This downloads the **mGBA** + **PCSX-ReARMed** cores, installs the gamepad autoconfig,
+   and writes `metadata.pegasus.txt` for `gba`/`psx`. Relaunch the app to pick it up.
+3. ROMs live in `~/retrodeck/roms/<platform>/` (e.g. `gba/*.gba`, `psx/*.chd|*.cue`).
+   PS1 multi-disc: prefer one `.m3u` per game; PCSX-ReARMed boots most games BIOS-free.
+
+## Gamepad support (the part that bites everyone)
+
+For a Moonlight controller to work **in-game** (not just in menus), two things are needed:
+
+- **`85-wolf-virtual-inputs.rules`** in `/etc/udev/rules.d/` — seats Wolf's virtual pads so
+  the device actually reaches the app container. `wolf-up.sh` installs it (needs `sudo` +
+  `udevadm control --reload-rules && udevadm trigger`, then restart wolf). Without it, the
+  pad works in the Wolf UI but the launched game gets **zero input**.
+- **A RetroArch autoconfig** for the pad (`Wolf-X-Box-One-virtual-pad.cfg`, VID/PID
+  `045e:02ea`) — RetroArch ships none, so the detected pad stays unbound. `setup-emulators.sh`
+  installs it. If A/B (or X/Y) feel swapped (Nintendo-layout handhelds like the RG35XX H),
+  swap the `input_a_btn`/`input_b_btn` (and `input_x_btn`/`input_y_btn`) values.
+
 ## Built-in apps
 
 Wolf ships ready-made apps (Steam, Firefox, RetroArch, Pegasus, Lutris, EmulationStation,
-Kodi, …). Console ROMs work via **Pegasus** (bundles RetroArch/PCSX2/Dolphin/RPCS3/CEMU/Xemu)
-— mount your ROM folder to `/ROMs/` in that app and organize as `/ROMs/<platform>/`.
+Kodi, …).

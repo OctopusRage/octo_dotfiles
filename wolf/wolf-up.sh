@@ -19,6 +19,14 @@ command -v docker >/dev/null || { echo "docker not installed"; exit 1; }
 # uinput/uhid needed for virtual input devices
 sudo modprobe uinput uhid 2>/dev/null || true
 
+# Virtual-input udev rule — REQUIRED for gamepads to reach the app containers
+# in-game (seats Wolf's virtual pads so RetroArch etc. can read them).
+RULE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/85-wolf-virtual-inputs.rules"
+if [ -f "$RULE" ] && ! cmp -s "$RULE" /etc/udev/rules.d/85-wolf-virtual-inputs.rules 2>/dev/null; then
+  info "installing Wolf virtual-input udev rule (gamepad support)"
+  sudo cp "$RULE" /etc/udev/rules.d/ && sudo udevadm control --reload-rules && sudo udevadm trigger
+fi
+
 if docker ps -a --format '{{.Names}}' | grep -qx wolf; then
   info "wolf container exists — starting it"
   docker start wolf
